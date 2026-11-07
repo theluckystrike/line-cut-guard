@@ -1,8 +1,10 @@
 {
 	"id": "line-cut-guard",
 	"name": "Line Cut Guard",
-	"version": "1.0.0",
-	"changes": [],
+	"version": "1.0.1",
+	"changes": [
+		"The Pro notice of Line Cut Guard now says that one payment turns on Pro in every NoteMods plugin."
+	],
 	"tip": "Press Ctrl+X or Cmd+X with no text selected: the line stays. To cut a whole line on purpose, give the command \"Cut selection or line\" a hotkey.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Line Cut Guard is one of over 100 small plugins that I make. Thank you for trusting it with your notes.",
 	"related": [

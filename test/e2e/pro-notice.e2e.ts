@@ -5,7 +5,7 @@ import type Plugin from '../../src/main';
 const CUT = 'Ctrl+X with nothing selected';
 const COPY = 'Ctrl+C with nothing selected';
 const LEAD = 'The second press mode is a Pro feature.';
-const PITCH = 'Sponsor on GitHub, then sign in from the plugin settings.';
+const PITCH = 'One payment turns on Pro in every NoteMods plugin. Sponsor on GitHub, then sign in from the plugin settings.';
 
 interface Notice { text: string; buttons: number }
 interface Row { disabled: boolean; checked: boolean | null; value: string | null }
