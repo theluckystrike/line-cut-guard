@@ -1,5 +1,5 @@
-import { Platform, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { Platform, PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { helloSettingItems } from './hello/settings';
 import { MODES, effectiveMode, type Mode } from './guard';
 import { PRO_UI, isPro, proNotice } from './pro';
@@ -102,7 +102,7 @@ export class LineCutGuardSettingTab extends PluginSettingTab {
 					: `Free version: ${mod}+X and ${mod}+C can do nothing when no text is selected, and the commands "Cut selection or line" and "Copy selection or line" do the line action. Pro adds a second press mode.`,
 			},
 			// The Pro group comes after the settings of the plugin.
-			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'line-cut-guard', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}
 

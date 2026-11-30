@@ -16,7 +16,7 @@ Put the cursor in a paragraph and press Ctrl+X. The note does not change and the
 
 This works in Live Preview and Source mode, in a table cell, and with more than one cursor. When at least one cursor has selected text, Obsidian cuts the selected text as usual. Selected table cells and a selected image also count as a selection, so Ctrl+X cuts them.
 
-Free: the Ctrl+X and Ctrl+C settings, the notice and the two commands. Pro: the second press mode. $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=line-cut-guard).
+Free: the Ctrl+X and Ctrl+C settings, the notice and the two commands. Pro: the second press mode. $15 one time or $5 a month: [Sponsor](https://notemods.com/pro/go?p=line-cut-guard&s=readme).
 
 <img src="https://raw.githubusercontent.com/theluckystrike/line-cut-guard/HEAD/docs/cut-stopped.png" alt="Live Preview with the cursor in a paragraph after Ctrl+X: the paragraph is still there and a notice says that nothing is selected" width="720">
 
@@ -66,7 +66,7 @@ On macOS the settings say Cmd instead of Ctrl.
 
 To sign in and enable Pro:
 
-1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=line-cut-guard). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor via [GitHub Sponsors](https://notemods.com/pro/go?p=line-cut-guard&s=readme). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Line Cut Guard and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -96,7 +96,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=line-cut-guard. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=line-cut-guard&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Line Cut Guard makes no network requests. Sign in uses the GitHub device flow. Line Cut Guard sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

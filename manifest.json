@@ -1,7 +1,7 @@
 {
 	"id": "line-cut-guard",
 	"name": "Line Cut Guard",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.13.4",
 	"description": "Stops Ctrl-X and Cmd-X from cutting the whole line when no text is selected, and can do the same for copy.",
 	"author": "Michael Lip",
