@@ -16,7 +16,7 @@ Put the cursor in a paragraph and press Ctrl+X. The note does not change and the
 
 This works in Live Preview and Source mode, in a table cell, and with more than one cursor. When at least one cursor has selected text, Obsidian cuts the selected text as usual. Selected table cells and a selected image also count as a selection, so Ctrl+X cuts them.
 
-Free: the Ctrl+X and Ctrl+C settings, the notice and the two commands. Pro: the second press mode. $15 one time or $5 a month: [Sponsor](https://notemods.com/pro/go?p=line-cut-guard&s=readme).
+Free: the Ctrl+X and Ctrl+C settings, the notice and the two commands. Pro: the second press mode. $29 once or $9 a month: [Sponsor](https://notemods.com/pro/go?p=line-cut-guard&s=readme).
 
 <img src="https://raw.githubusercontent.com/theluckystrike/line-cut-guard/HEAD/docs/cut-stopped.png" alt="Live Preview with the cursor in a paragraph after Ctrl+X: the paragraph is still there and a notice says that nothing is selected" width="720">
 
