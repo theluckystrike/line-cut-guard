@@ -67,14 +67,18 @@ export default class LineCutGuardPlugin extends Plugin {
 		this.active = false;
 		for (const f of this.frames.values()) f.off();
 		this.frames.clear();
+		this.guard?.reset();
+		this.guard = null;
+		this.settingTab = null;
+		this.pro = null;
 		clearViews();
 		resetLines();
 		resetPro();
 	}
 
 	/** Capture listeners on the document of win: they run before the editor and before Obsidian. Removed on unload. */
-	private attach(win: Window): void {
-		if (this.windows.has(win) || !this.guard) return;
+	private attach(win: Window | null | undefined): void {
+		if (!win || !win.document || this.windows.has(win) || !this.guard) return;
 		this.windows.add(win);
 		const doc = win.document;
 		this.registerDomEvent(doc, 'keydown', this.guard.onKeyDown, { capture: true });

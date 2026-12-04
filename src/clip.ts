@@ -247,8 +247,8 @@ export function clearViews(): void {
 }
 
 /** The view of the focused editor text (also a table cell), else the view of the editor. */
-export function viewFor(editor: unknown, doc: Document): EditorView | null {
-	const focused = editorAt(elementOf(doc.activeElement));
+export function viewFor(editor: unknown, doc: Document | null | undefined): EditorView | null {
+	const focused = doc ? editorAt(elementOf(doc.activeElement)) : null;
 	if (focused) return focused;
 	for (const view of views) if (view.state.field(editorInfoField, false)?.editor === editor) return view;
 	return null;

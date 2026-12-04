@@ -26,7 +26,7 @@ function isMode(v: unknown): v is Mode {
 
 /** Fills gaps and drops bad values from saved data, so old or hand-edited data.json never breaks the plugin. */
 export function normalizeSettings(saved: Partial<LineCutGuardSettings> | null | undefined): LineCutGuardSettings {
-	const s = saved ?? {};
+	const s = saved && typeof saved === 'object' ? saved : {};
 	return {
 		cut: isMode(s.cut) ? s.cut : DEFAULT_SETTINGS.cut,
 		copy: isMode(s.copy) ? s.copy : DEFAULT_SETTINGS.copy,

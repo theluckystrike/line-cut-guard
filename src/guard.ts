@@ -58,7 +58,8 @@ export function effectiveMode(mode: Mode, pro: boolean): Mode {
  */
 export function nothingSelected(ranges: ReadonlyArray<readonly [number, number]>, marked: boolean): boolean {
 	if (marked) return false;
-	return ranges.every(([from, to]) => from === to);
+	if (!Array.isArray(ranges)) return true;
+	return ranges.every((r) => Array.isArray(r) && r[0] === r[1]);
 }
 
 /** One cut or copy event. Decides pass or stop, the next pending state and the notice. */
@@ -69,18 +70,20 @@ export function step(i: StepInput): StepOutput {
 	if (mode === 'block') return { action: 'stop', pending: null, message: 'stopped' };
 	// mode "twice". A held key repeats the first press: stop it, keep the first press and show nothing new.
 	if (i.repeat) return { action: 'stop', pending: i.pending, message: null };
+	const now = Number.isFinite(i.now) ? i.now : 0;
 	const p = i.pending;
-	if (p && p.kind === i.kind && p.token === i.token) {
-		const gap = i.now - p.time;
+	if (p && p.kind === i.kind && p.token === i.token && Number.isFinite(p.time)) {
+		const gap = now - p.time;
 		if (gap >= SECOND_PRESS_MIN_MS && gap <= SECOND_PRESS_MAX_MS) return { action: 'pass', pending: null, message: null };
 	}
-	return { action: 'stop', pending: { kind: i.kind, token: i.token, time: i.now }, message: 'press-again' };
+	return { action: 'stop', pending: { kind: i.kind, token: i.token, time: now }, message: 'press-again' };
 }
 
 /** True when a new notice may show: the last one is NOTICE_GAP_MS or more ago. A press-again notice always shows. */
 export function mayNotify(lastShown: number | null, now: number, message: 'stopped' | 'press-again'): boolean {
 	if (message === 'press-again') return true;
-	return lastShown === null || now - lastShown >= NOTICE_GAP_MS;
+	if (!Number.isFinite(now)) return false;
+	return lastShown === null || !Number.isFinite(lastShown) || now - lastShown >= NOTICE_GAP_MS;
 }
 
 /** The notice text. mod is "Ctrl" or "Cmd". */
@@ -94,8 +97,10 @@ export function noticeText(kind: Kind, message: 'stopped' | 'press-again', mod: 
 export function shortcutKind(code: string, key: string, ctrl: boolean, meta: boolean, alt: boolean, shift: boolean, mac: boolean): Kind | null {
 	const mod = mac ? meta && !ctrl : ctrl && !meta;
 	if (!mod || alt || shift) return null;
-	if (code === 'KeyX' || key.toLowerCase() === 'x') return 'cut';
-	if (code === 'KeyC' || key.toLowerCase() === 'c') return 'copy';
+	const safeCode = typeof code === 'string' ? code : '';
+	const safeKey = typeof key === 'string' ? key.toLowerCase() : '';
+	if (safeCode === 'KeyX' || safeKey === 'x') return 'cut';
+	if (safeCode === 'KeyC' || safeKey === 'c') return 'copy';
 	return null;
 }
 
@@ -105,8 +110,11 @@ export function shortcutKind(code: string, key: string, ctrl: boolean, meta: boo
  * last line. text joins the lines with lineBreak. cursors are offsets in doc.
  */
 export function lineRanges(doc: string, cursors: readonly number[], lineBreak = '\n'): { text: string; ranges: Array<[number, number]> } {
+	const textDoc = typeof doc === 'string' ? doc : '';
+	const safeCursors: number[] = Array.isArray(cursors) ? cursors.filter((c): c is number => typeof c === 'number' && Number.isFinite(c)) : [];
+	const safeBreak = typeof lineBreak === 'string' ? lineBreak : '\n';
 	const starts = [0];
-	for (let i = 0; i < doc.length; i++) if (doc[i] === '\n') starts.push(i + 1);
+	for (let i = 0; i < textDoc.length; i++) if (textDoc[i] === '\n') starts.push(i + 1);
 	const lineOf = (pos: number): number => {
 		let lo = 0;
 		let hi = starts.length - 1;
@@ -120,15 +128,16 @@ export function lineRanges(doc: string, cursors: readonly number[], lineBreak = 
 	const content: string[] = [];
 	const ranges: Array<[number, number]> = [];
 	let upto = -1;
-	for (const c of [...cursors].sort((a, b) => a - b)) {
-		const n = lineOf(Math.max(0, Math.min(doc.length, c)));
+	for (const c of [...safeCursors].sort((a, b) => a - b)) {
+		const n = lineOf(Math.max(0, Math.min(textDoc.length, c)));
 		if (n > upto) {
 			const from = starts[n]!;
-			const end = n + 1 < starts.length ? starts[n + 1]! - 1 : doc.length;
-			content.push(doc.slice(from, end));
-			ranges.push([from, Math.min(doc.length, end + 1)]);
+			const end = n + 1 < starts.length ? starts[n + 1]! - 1 : textDoc.length;
+			const contentEnd = end > from && textDoc[end - 1] === '\r' ? end - 1 : end;
+			content.push(textDoc.slice(from, contentEnd));
+			ranges.push([from, Math.min(textDoc.length, end + 1)]);
 		}
 		upto = n;
 	}
-	return { text: content.join(lineBreak), ranges };
+	return { text: content.join(safeBreak), ranges };
 }
