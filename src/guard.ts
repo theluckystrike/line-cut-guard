@@ -141,3 +141,19 @@ export function lineRanges(doc: string, cursors: readonly number[], lineBreak = 
 	}
 	return { text: content.join(safeBreak), ranges };
 }
+
+export interface GuardStats {
+	cuts: number;
+	copies: number;
+	total: number;
+}
+
+/** Concise session summary of prevented line cuts and copies. */
+export function formatSessionSummary(cuts: number, copies: number, paused: boolean): string {
+	const safeCuts = Number.isFinite(cuts) && cuts > 0 ? Math.floor(cuts) : 0;
+	const safeCopies = Number.isFinite(copies) && copies > 0 ? Math.floor(copies) : 0;
+	const cutLabel = safeCuts === 1 ? '1 cut' : `${safeCuts} cuts`;
+	const copyLabel = safeCopies === 1 ? '1 copy' : `${safeCopies} copies`;
+	const state = paused ? 'Paused' : 'Active';
+	return `Line Cut Guard (${state}): stopped ${cutLabel} and ${copyLabel} this session.`;
+}

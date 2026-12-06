@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import LineCutGuardPlugin from '../src/main';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
-import { lineRanges, mayNotify, nothingSelected, shortcutKind, step } from '../src/guard';
+import { formatSessionSummary, lineRanges, mayNotify, nothingSelected, shortcutKind, step } from '../src/guard';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { ClipGuard, lineCommand, viewFor } from '../src/clip';
@@ -90,6 +90,52 @@ describe('LineCutGuardPlugin', () => {
 		const write = vi.fn(async () => undefined);
 		expect(await lineCommand(view, 'cut', write)).toBe('read-only');
 		expect(write).not.toHaveBeenCalled();
+		view.destroy();
+		parent.remove();
+	});
+
+	it('formats session summaries and tracks pause state and blocked counts', () => {
+		expect(formatSessionSummary(0, 0, false)).toBe('Line Cut Guard (Active): stopped 0 cuts and 0 copies this session.');
+		expect(formatSessionSummary(1, 1, true)).toBe('Line Cut Guard (Paused): stopped 1 cut and 1 copy this session.');
+		expect(formatSessionSummary(3, 2, false)).toBe('Line Cut Guard (Active): stopped 3 cuts and 2 copies this session.');
+		expect(formatSessionSummary(Number.NaN, -4, false)).toBe('Line Cut Guard (Active): stopped 0 cuts and 0 copies this session.');
+
+		const app = App.createConfigured__({ files: { 'notes/a.md': 'alpha\nbeta' } });
+		const plugin = new LineCutGuardPlugin(app as never, manifest as never);
+		const parent = document.createElement('div');
+		document.body.appendChild(parent);
+		const view = new EditorView({ state: EditorState.create({ doc: 'alpha\nbeta' }), parent });
+		let now = 1000;
+		const guard = new ClipGuard(app as never, () => ({ active: !plugin.paused, cut: 'block', copy: 'block', notice: false, pro: false }), () => undefined, () => now);
+		plugin.guard = guard;
+
+		const fire = (type: 'cut' | 'copy') => {
+			const ev = new ClipboardEvent(type, { bubbles: true, cancelable: true });
+			Object.defineProperty(ev, 'isTrusted', { value: true });
+			Object.defineProperty(ev, 'target', { value: view.contentDOM });
+			guard.onClipboard(ev);
+			return ev.defaultPrevented;
+		};
+
+		expect(fire('cut')).toBe(true);
+		now += 500;
+		expect(fire('copy')).toBe(true);
+		expect(guard.stats()).toEqual({ cuts: 1, copies: 1, total: 2 });
+		expect(plugin.sessionSummary()).toBe('Line Cut Guard (Active): stopped 1 cut and 1 copy this session.');
+
+		expect(plugin.togglePause()).toBe(true);
+		expect(plugin.paused).toBe(true);
+		expect(fire('cut')).toBe(false);
+		expect(guard.stats()).toEqual({ cuts: 1, copies: 1, total: 2 });
+		expect(plugin.sessionSummary()).toBe('Line Cut Guard (Paused): stopped 1 cut and 1 copy this session.');
+
+		expect(plugin.togglePause()).toBe(false);
+		expect(fire('cut')).toBe(true);
+		expect(guard.stats()).toEqual({ cuts: 2, copies: 1, total: 3 });
+
+		plugin.onunload();
+		expect(plugin.paused).toBe(false);
+		expect(guard.stats()).toEqual({ cuts: 0, copies: 0, total: 0 });
 		view.destroy();
 		parent.remove();
 	});

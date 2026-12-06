@@ -1,10 +1,10 @@
 {
 	"id": "line-cut-guard",
 	"name": "Line Cut Guard",
-	"version": "1.0.10",
+	"version": "1.1.0",
 	"changes": [
-		"Preserved keyboard focus on settings dropdowns when a free user selects a Pro-only mode.",
-		"Added a clear read-only notice for Cut selection or line, ignored IME composition keydowns, and guarded pending onload cleanup on unload."
+		"Added a Pause or resume guard for this session command so you can suspend the guard without changing saved settings.",
+		"Added a session summary command that shows how many accidental line cuts and copies the guard has stopped."
 	],
 	"tip": "Press Ctrl+X or Cmd+X with no text selected: the line stays. To cut a whole line on purpose, give the command \"Cut selection or line\" a hotkey.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Line Cut Guard is one of over 100 small plugins that I make. Thank you for trusting it with your notes.",

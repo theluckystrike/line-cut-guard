@@ -1,6 +1,6 @@
 {
 	"name": "line-cut-guard",
-	"version": "1.0.10",
+	"version": "1.1.0",
 	"private": true,
 	"description": "Stops Ctrl-X and Cmd-X from cutting the whole line when no text is selected, and can do the same for copy.",
 	"main": "main.js",

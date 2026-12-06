@@ -6,7 +6,7 @@ import { SPONSORS, bindPro, isPro, resetPro } from './pro';
 import { DEFAULT_SETTINGS, LineCutGuardSettingTab, normalizeSettings, type LineCutGuardSettings } from './settings';
 import type { EditorView } from '@codemirror/view';
 import { ClipGuard, clearViews, lineCommand, resetLines, viewFor, viewRegistry, type GuardOptions } from './clip';
-import type { Kind } from './guard';
+import { formatSessionSummary, type Kind } from './guard';
 import WHATS_NEW from './whats-new.json';
 
 /** How often to ask the license state whether a check is due. It sends a request only when signed in and due (7 days). */
@@ -20,6 +20,8 @@ export default class LineCutGuardPlugin extends Plugin {
 	private settingTab: LineCutGuardSettingTab | null = null;
 	/** False after unload starts: the guard then lets every cut and copy through. */
 	private active = false;
+	/** True while the user paused the guard for the current session. */
+	paused = false;
 	private stopped = false;
 	private readonly windows = new WeakSet<Window>();
 	/** Documents of editors in an iframe (Canvas cards in edit mode): the views there and how to stop listening. */
@@ -57,6 +59,21 @@ export default class LineCutGuardPlugin extends Plugin {
 			name: 'Copy selection or line',
 			editorCallback: (editor: Editor) => void this.runLine(editor, 'copy'),
 		});
+		this.addCommand({
+			id: 'toggle-guard',
+			name: 'Pause or resume guard for this session',
+			callback: () => {
+				const nowPaused = this.togglePause();
+				new Notice(nowPaused ? 'Line Cut Guard paused for this session.' : 'Line Cut Guard resumed.');
+			},
+		});
+		this.addCommand({
+			id: 'session-summary',
+			name: 'Show blocked cuts and copies in this session',
+			callback: () => {
+				new Notice(this.sessionSummary());
+			},
+		});
 
 		this.app.workspace.onLayoutReady(() => {
 			if (this.stopped) return;
@@ -70,9 +87,11 @@ export default class LineCutGuardPlugin extends Plugin {
 	onunload(): void {
 		this.stopped = true;
 		this.active = false;
+		this.paused = false;
 		for (const f of this.frames.values()) f.off();
 		this.frames.clear();
 		this.guard?.reset();
+		this.guard?.resetStats();
 		this.guard = null;
 		this.settingTab = null;
 		this.pro = null;
@@ -137,7 +156,20 @@ export default class LineCutGuardPlugin extends Plugin {
 
 	/** The options that the guard reads on each cut and copy. */
 	options(): GuardOptions {
-		return { active: this.active, cut: this.settings.cut, copy: this.settings.copy, notice: this.settings.notice, pro: isPro() };
+		return { active: this.active && !this.paused, cut: this.settings.cut, copy: this.settings.copy, notice: this.settings.notice, pro: isPro() };
+	}
+
+	/** Pauses or resumes the guard for the current session without changing saved settings. */
+	togglePause(): boolean {
+		this.paused = !this.paused;
+		this.guard?.reset();
+		return this.paused;
+	}
+
+	/** Summary of blocked cuts and copies in the current session. */
+	sessionSummary(): string {
+		const stats = this.guard?.stats() ?? { cuts: 0, copies: 0, total: 0 };
+		return formatSessionSummary(stats.cuts, stats.copies, this.paused);
 	}
 
 	/** A setting changed: the guard forgets a first press, and the settings tab shows the change. */

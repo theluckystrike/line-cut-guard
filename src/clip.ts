@@ -11,7 +11,7 @@
 import { EditorSelection, type EditorState, type Extension, type Facet } from '@codemirror/state';
 import { EditorView, ViewPlugin } from '@codemirror/view';
 import { Platform, editorInfoField, type App } from 'obsidian';
-import { lineRanges, mayNotify, noticeText, nothingSelected, shortcutKind, step, type Kind, type Mode, type Pending } from './guard';
+import { lineRanges, mayNotify, noticeText, nothingSelected, shortcutKind, step, type GuardStats, type Kind, type Mode, type Pending } from './guard';
 
 export interface GuardOptions {
 	/** False while the plugin is off or unloading: the guard does nothing. */
@@ -89,6 +89,8 @@ export class ClipGuard {
 	private pending: Pending | null = null;
 	private lastKey: { kind: Kind; time: number; repeat: boolean } | null = null;
 	private lastNotice: number | null = null;
+	private blockedCuts = 0;
+	private blockedCopies = 0;
 	private readonly ids = new WeakMap<object, number>();
 	private nextId = 1;
 
@@ -98,6 +100,17 @@ export class ClipGuard {
 		private readonly notify: (text: string) => void,
 		private readonly now: () => number = () => Date.now(),
 	) {}
+
+	/** Counts of non-repeat line cuts and copies stopped in this session. */
+	stats(): GuardStats {
+		return { cuts: this.blockedCuts, copies: this.blockedCopies, total: this.blockedCuts + this.blockedCopies };
+	}
+
+	/** Clears session counters (called on unload). */
+	resetStats(): void {
+		this.blockedCuts = 0;
+		this.blockedCopies = 0;
+	}
 
 	/** Forgets a first press and the notice time (settings changed). */
 	reset(): void {
@@ -169,6 +182,10 @@ export class ClipGuard {
 		if (out.action === 'stop') {
 			e.preventDefault();
 			e.stopImmediatePropagation();
+			if (out.message !== null) {
+				if (kind === 'cut') this.blockedCuts++;
+				else this.blockedCopies++;
+			}
 		} else {
 			// Only an allowed cut or copy changes the clipboard and ends the line paste of the commands.
 			lastLines = null;

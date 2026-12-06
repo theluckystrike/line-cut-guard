@@ -24,6 +24,8 @@ Free: the Ctrl+X and Ctrl+C settings, the notice and the two commands. Pro: the 
 
 The line cut is useful when you want it. The command "Cut selection or line" does what Ctrl+X does in Obsidian without the plugin: it cuts the selected text, or the line of each cursor when nothing is selected. "Copy selection or line" does the same for copy. Give them a hotkey in Settings, Hotkeys, for example Ctrl+Shift+X. A line that you cut with the command pastes back as a whole line above the cursor, as after a normal Obsidian line cut.
 
+You can also run "Pause or resume guard for this session" to suspend the guard without changing your saved settings, or run "Show blocked cuts and copies in this session" to see how many accidental line cuts and copies were prevented.
+
 <img src="https://raw.githubusercontent.com/theluckystrike/line-cut-guard/HEAD/docs/commands.png" alt="The command palette with the commands Cut selection or line and Copy selection or line" width="720">
 
 ### Second press mode (Pro)
