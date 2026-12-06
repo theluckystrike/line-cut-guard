@@ -353,4 +353,35 @@ describe('line commands', () => {
 		g.onPaste(later as unknown as ClipboardEvent);
 		expect(later.prevented).toBe(false);
 	});
+
+	it('Escape cancels a pending second press in twice mode', () => {
+		const v = editor('one\ntwo', EditorSelection.single(5));
+		const clock = { t: 1000 };
+		const { g } = guard({ cut: 'twice', pro: true, notice: false }, clock);
+		key(g);
+		const e1 = clip('cut', v.contentDOM);
+		run(g, e1);
+		expect(e1.prevented).toBe(true);
+		g.onKeyDown({ code: 'Escape', key: 'Escape', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, repeat: false } as KeyboardEvent);
+		clock.t = 1500;
+		key(g);
+		const e2 = clip('cut', v.contentDOM);
+		run(g, e2);
+		expect(e2.prevented).toBe(true);
+	});
+
+	it('a stopped cut or copy preserves whole-line paste memory from the line command', async () => {
+		const v = editor('Alpha\nBravo\nCharlie', EditorSelection.single(8));
+		await lineCommand(v, 'cut', async () => {});
+		expect(v.state.doc.toString()).toBe('Alpha\nCharlie');
+		v.dispatch({ selection: EditorSelection.single(8) });
+		const { g } = guard({ cut: 'block', copy: 'block' });
+		const blockedCopy = clip('copy', v.contentDOM);
+		run(g, blockedCopy);
+		expect(blockedCopy.prevented).toBe(true);
+		const paste = { ...clip('copy', v.contentDOM), type: 'paste', clipboardData: { getData: () => 'Bravo' } };
+		g.onPaste(paste as unknown as ClipboardEvent);
+		expect(paste.prevented).toBe(true);
+		expect(v.state.doc.toString()).toBe('Alpha\nBravo\nCharlie');
+	});
 });

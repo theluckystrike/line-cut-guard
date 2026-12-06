@@ -115,8 +115,13 @@ export class ClipGuard {
 		return n;
 	}
 
-	/** Keydown, capture phase: notes the last Ctrl/Cmd+X or C and whether it is a held key. */
+	/** Keydown, capture phase: notes the last Ctrl/Cmd+X or C and whether it is a held key. Escape cancels a pending second press. */
 	readonly onKeyDown = (e: KeyboardEvent): void => {
+		if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			this.pending = null;
+			this.lastKey = null;
+			return;
+		}
 		const kind = shortcutKind(e.code ?? '', e.key ?? '', e.ctrlKey, e.metaKey, e.altKey, e.shiftKey, Platform.isMacOS);
 		if (kind) this.lastKey = { kind, time: this.now(), repeat: e.repeat };
 	};
@@ -145,12 +150,16 @@ export class ClipGuard {
 		if (!e.isTrusted) return;
 		if (e.type !== 'cut' && e.type !== 'copy') return;
 		const kind: Kind = e.type;
-		// A cut or copy by the user (stopped or not) ends the line paste of the commands.
-		lastLines = null;
 		const o = this.options();
-		if (!o.active || o[kind] === 'allow') return;
+		if (!o.active || o[kind] === 'allow') {
+			lastLines = null;
+			return;
+		}
 		const place = this.locate(e.target);
-		if (!place) return;
+		if (!place) {
+			lastLines = null;
+			return;
+		}
 		const now = this.now();
 		const key = this.lastKey && this.lastKey.kind === kind && now - this.lastKey.time < 1000 ? this.lastKey : null;
 		this.lastKey = null;
@@ -159,6 +168,9 @@ export class ClipGuard {
 		if (out.action === 'stop') {
 			e.preventDefault();
 			e.stopImmediatePropagation();
+		} else {
+			// Only an allowed cut or copy changes the clipboard and ends the line paste of the commands.
+			lastLines = null;
 		}
 		// "Press again" is the only hint of the second press mode, so it shows also with notices off.
 		if (out.message && (o.notice || out.message === 'press-again') && mayNotify(this.lastNotice, now, out.message)) {
