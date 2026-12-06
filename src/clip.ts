@@ -117,6 +117,7 @@ export class ClipGuard {
 
 	/** Keydown, capture phase: notes the last Ctrl/Cmd+X or C and whether it is a held key. Escape cancels a pending second press. */
 	readonly onKeyDown = (e: KeyboardEvent): void => {
+		if (e.isComposing) return;
 		if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
 			this.pending = null;
 			this.lastKey = null;
@@ -266,7 +267,7 @@ export function viewFor(editor: unknown, doc: Document | null | undefined): Edit
 	return null;
 }
 
-export type LineResult = 'done' | 'marked' | 'no-clipboard';
+export type LineResult = 'done' | 'marked' | 'no-clipboard' | 'read-only';
 
 /**
  * The line commands: cut or copy the selected text, or with nothing selected the line of each cursor, as Obsidian does
@@ -275,6 +276,7 @@ export type LineResult = 'done' | 'marked' | 'no-clipboard';
  * Ctrl/Cmd+X. The clipboard is written first; a cut deletes the text only after that write worked.
  */
 export async function lineCommand(view: EditorView, kind: Kind, write: (text: string) => Promise<void>): Promise<LineResult> {
+	if (kind === 'cut' && view.state.readOnly) return 'read-only';
 	if (markedIn(view.dom)) return 'marked';
 	// CodeMirror handles a copy only while the DOM selection is in the editor. After the command palette closes, the
 	// focus may not be back yet: give the editor the focus, and wait one frame if CodeMirror still did not handle it.

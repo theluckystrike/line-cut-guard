@@ -85,6 +85,25 @@
 	text-decoration: none;
 }
 
+.pf-pro-value-card-cta-monthly {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--size-2-2) var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background-color: var(--interactive-normal);
+	color: var(--text-normal);
+	font-weight: var(--font-medium);
+	font-size: var(--font-ui-small);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-cta-monthly:hover {
+	background-color: var(--interactive-hover);
+	color: var(--text-normal);
+	text-decoration: none;
+}
+
 .pf-pro-value-card-cta,
 .pf-pro-value-card-brat {
 	font-size: var(--font-ui-small);

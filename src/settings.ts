@@ -1,5 +1,5 @@
 import { Platform, PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
-import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
+import { sponsorsSettingItems, proNoticeKind, redrawKeepFocus, renderProValueCard } from './license/github-obsidian';
 import { helloSettingItems } from './hello/settings';
 import { MODES, effectiveMode, type Mode } from './guard';
 import { PRO_UI, isPro, proNotice } from './pro';
@@ -116,11 +116,8 @@ export class LineCutGuardSettingTab extends PluginSettingTab {
 		if ((key === 'cut' || key === 'copy') && value === 'twice' && !isPro()) {
 			// Free users can pick the Pro mode: the notice shows what Pro adds and how to get it. Nothing is saved.
 			proNotice(PRO_LEAD);
-			// Obsidian does not draw a control again while it has the focus. Move the focus out, then draw the tab
-			// again, so the row shows the value in effect.
-			const active = this.containerEl.ownerDocument.activeElement as HTMLElement | null;
-			if (active && this.containerEl.contains(active)) active.blur();
-			this.update();
+			// Keep keyboard focus on the dropdown control after redrawing the refused Pro choice.
+			redrawKeepFocus(this);
 			return;
 		}
 		await super.setControlValue(key, value);

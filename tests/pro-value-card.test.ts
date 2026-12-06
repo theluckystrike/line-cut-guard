@@ -3,10 +3,12 @@ import { Setting } from 'obsidian';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	PRO_BRAT_CTA_TEXT,
+	PRO_MONTHLY_CHECKOUT_URL,
 	PRO_SPONSOR_CHECKOUT_URL,
 	PRO_VALUE_ACTIVATION_NOTE,
 	PRO_VALUE_CTA_TEXT,
 	PRO_VALUE_HEADLINE,
+	PRO_VALUE_MONTHLY_CTA_TEXT,
 	PRO_VALUE_PRIMARY_CTA_TEXT,
 } from '../src/license/github-obsidian';
 import LineCutGuardPlugin from '../src/main';
@@ -40,14 +42,24 @@ describe('ProValueCard in settings', () => {
 
 		const primary = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primary?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
+		expect(primary?.getAttribute('href')).toContain('tier_id=690565&frequency=one-time');
 		expect(primary?.textContent).toBe(PRO_VALUE_PRIMARY_CTA_TEXT);
+		expect(primary?.getAttribute('aria-label')).toContain('$29');
+
+		const monthly = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-monthly');
+		expect(monthly?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(monthly?.getAttribute('href')).toContain('tier_id=690564&frequency=recurring');
+		expect(monthly?.textContent).toBe(PRO_VALUE_MONTHLY_CTA_TEXT);
+		expect(monthly?.getAttribute('aria-label')).toContain('cancel anytime');
 
 		const link = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=line-cut-guard&s=settings');
 		expect(link?.textContent).toBe(PRO_VALUE_CTA_TEXT);
+		expect(link?.getAttribute('aria-label')).toContain('278+');
 
 		const brat = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-brat');
 		expect(brat?.textContent).toBe(PRO_BRAT_CTA_TEXT);
+		expect(brat?.getAttribute('aria-label')).toContain('BRAT');
 
 		const features = setting.settingEl.querySelectorAll('ul.pf-pro-value-card-features li');
 		expect(features).toHaveLength(3);

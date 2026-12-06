@@ -20,14 +20,17 @@ export default class LineCutGuardPlugin extends Plugin {
 	private settingTab: LineCutGuardSettingTab | null = null;
 	/** False after unload starts: the guard then lets every cut and copy through. */
 	private active = false;
+	private stopped = false;
 	private readonly windows = new WeakSet<Window>();
 	/** Documents of editors in an iframe (Canvas cards in edit mode): the views there and how to stop listening. */
 	private readonly frames = new Map<Document, { views: Set<EditorView>; off: () => void }>();
 
 	async onload(): Promise<void> {
+		this.stopped = false;
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
+		if (this.stopped) return;
 		// No request here: a request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -56,14 +59,16 @@ export default class LineCutGuardPlugin extends Plugin {
 		});
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.stopped) return;
 			// Popout windows that were open before the plugin loaded.
 			this.app.workspace.iterateAllLeaves((leaf) => this.attach(leaf.view.containerEl.win));
 			void pro.refresh();
-			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
+			this.registerInterval(window.setInterval(() => { if (!this.stopped) void pro.refresh(); }, PRO_TICK_MS));
 		});
 	}
 
 	onunload(): void {
+		this.stopped = true;
 		this.active = false;
 		for (const f of this.frames.values()) f.off();
 		this.frames.clear();
@@ -142,12 +147,14 @@ export default class LineCutGuardPlugin extends Plugin {
 	}
 
 	private async runLine(editor: Editor, kind: Kind): Promise<void> {
+		if (this.stopped) return;
 		const view = viewFor(editor, activeDocument);
 		if (!view) {
 			new Notice('Click in the text of a note first.');
 			return;
 		}
 		const result = await lineCommand(view, kind, (text) => navigator.clipboard.writeText(text));
+		if (result === 'read-only') new Notice('This note is read-only, so the line was not cut.');
 		if (result === 'marked') new Notice(`The command acts on text. For a selected image or table cells, use ${kind === 'cut' ? 'cut' : 'copy'} from the menu or the keyboard.`);
 		if (result === 'no-clipboard') new Notice('Obsidian could not write to the clipboard. The note did not change.');
 	}

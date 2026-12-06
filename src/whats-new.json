@@ -1,10 +1,10 @@
 {
 	"id": "line-cut-guard",
 	"name": "Line Cut Guard",
-	"version": "1.0.9",
+	"version": "1.0.10",
 	"changes": [
-		"Pressing Escape now cancels a pending second-press confirmation in twice mode.",
-		"Blocked cut or copy attempts no longer clear whole-line paste memory from the line commands."
+		"Preserved keyboard focus on settings dropdowns when a free user selects a Pro-only mode.",
+		"Added a clear read-only notice for Cut selection or line, ignored IME composition keydowns, and guarded pending onload cleanup on unload."
 	],
 	"tip": "Press Ctrl+X or Cmd+X with no text selected: the line stays. To cut a whole line on purpose, give the command \"Cut selection or line\" a hotkey.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Line Cut Guard is one of over 100 small plugins that I make. Thank you for trusting it with your notes.",
